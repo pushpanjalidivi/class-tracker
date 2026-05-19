@@ -1,0 +1,12 @@
+{
+  "name": "class-tracker",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "4.21.2",
+    "@libsql/client": "0.14.0"
+  }
+}

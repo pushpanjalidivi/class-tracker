@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Groove & Grace</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#faf9f6;color:#2d2d2d}
+    header{background:linear-gradient(135deg,#6b4c9a,#9b59b6);padding:14px 16px;text-align:center;position:sticky;top:0;z-index:50}
+    header h1{color:#fff;font-size:1.3rem}
+    header h1 span{font-weight:300}
+    .container{max-width:900px;margin:0 auto;padding:12px}
+    .tabs{display:flex;gap:3px;background:#ede8f5;border-radius:10px;padding:3px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-bottom:16px}
+    .tabs::-webkit-scrollbar{display:none}
+    .tab{flex:0 0 auto;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:500;font-size:0.85rem;white-space:nowrap}
+    .tab.active{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1);color:#6b4c9a}
+    .card{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+    .card h3{margin-bottom:10px;font-size:1rem;color:#6b4c9a}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+    .stat{text-align:center;padding:14px 8px;background:#fff;border-radius:10px;border-left:4px solid #6b4c9a;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+    .stat .num{font-size:1.5rem;font-weight:700;color:#6b4c9a}
+    .stat .lbl{font-size:0.8rem;color:#888;margin-top:2px}
+    .form-group{margin-bottom:12px}
+    .form-group label{display:block;font-weight:500;margin-bottom:3px;font-size:0.85rem}
+    .form-group input,.form-group select{width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;font-size:16px;background:#fff}
+    .form-group select{-webkit-appearance:menulist;appearance:menulist}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .btn{padding:10px 18px;border:none;border-radius:8px;cursor:pointer;font-size:0.9rem;font-weight:500;touch-action:manipulation}
+    .btn-p{background:#6b4c9a;color:#fff}
+    .btn-d{background:#e74c3c;color:#fff}
+    .btn-s{background:#27ae60;color:#fff}
+    .btn-sm{padding:6px 10px;font-size:0.8rem}
+    .btn-block{width:100%;margin-top:8px}
+    .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    table{width:100%;border-collapse:collapse;font-size:0.85rem;min-width:400px}
+    th,td{padding:9px 8px;text-align:left;border-bottom:1px solid #f0f0f0}
+    th{font-weight:600;color:#888;font-size:0.75rem;text-transform:uppercase}
+    .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:0.75rem;font-weight:600}
+    .badge-pay{background:#6b4c9a;color:#fff}
+    .badge-done{background:#27ae60;color:#fff}
+    .badge-pending{background:#f39c12;color:#fff}
+    .hidden{display:none}
+    .session-card{border:1px solid #eee;border-radius:10px;padding:12px;margin-bottom:10px}
+    .session-card .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .session-card .top strong{font-size:0.95rem}
+    .session-card .fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .session-card .fields label{font-size:0.75rem;color:#888}
+    .session-card .fields input,.session-card .fields select{padding:8px;border:1px solid #ddd;border-radius:6px;font-size:14px;width:100%}
+    .session-card .fields select{-webkit-appearance:menulist;appearance:menulist}
+    .session-card .actions{margin-top:10px;display:flex;gap:8px}
+    @media(max-width:600px){.row{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+<header><h1>Groove & <span>Grace</span> 💃</h1></header>
+<div class="container">
+  <div class="tabs">
+    <div class="tab active" onclick="go('today')">Today</div>
+    <div class="tab" onclick="go('dashboard')">Dashboard</div>
+    <div class="tab" onclick="go('salary')">Salary</div>
+    <div class="tab" onclick="go('schedules')">Schedules</div>
+    <div class="tab" onclick="go('rates')">Pay Rates</div>
+    <div class="tab" onclick="go('manage')">Manage</div>
+  </div>
+
+  <!-- TODAY -->
+  <div id="p-today">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div class="form-group" style="margin:0"><input type="date" id="today-date" onchange="loadToday()" /></div>
+      <button class="btn btn-p btn-sm" onclick="generateToday()">Generate Classes</button>
+    </div>
+    <div id="today-list"></div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="p-dashboard" class="hidden">
+    <div class="row" style="margin-bottom:12px">
+      <div class="form-group"><label>From</label><input type="date" id="d-from" /></div>
+      <div class="form-group"><label>To</label><input type="date" id="d-to" /></div>
+    </div>
+    <button class="btn btn-p btn-sm" onclick="loadDash()" style="margin-bottom:14px">Filter</button>
+    <div id="dash-grid" class="grid"></div>
+  </div>
+
+  <!-- SALARY -->
+  <div id="p-salary" class="hidden">
+    <div id="sal-all"></div>
+  </div>
+
+  <!-- SCHEDULES -->
+  <div id="p-schedules" class="hidden">
+    <div class="card">
+      <h3>Add Schedule</h3>
+      <div class="row">
+        <div class="form-group"><label>Day</label><select id="sc-day"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option></select></div>
+        <div class="form-group"><label>Time</label><input id="sc-time" placeholder="6:00 PM" /></div>
+      </div>
+      <div class="row">
+        <div class="form-group"><label>Class</label><select id="sc-ct"></select></div>
+        <div class="form-group"><label>Instructor</label><select id="sc-inst"></select></div>
+      </div>
+      <button class="btn btn-p" onclick="addSched()">Add</button>
+    </div>
+    <div class="card"><h3>Weekly Schedule</h3><div class="tbl-wrap"><table id="sched-tbl"><thead><tr><th>Day</th><th>Time</th><th>Class</th><th>Instructor</th><th></th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+
+  <!-- PAY RATES -->
+  <div id="p-rates" class="hidden">
+    <div class="card">
+      <h3>Set Rate</h3>
+      <div class="row">
+        <div class="form-group"><label>Instructor</label><select id="pr-inst"></select></div>
+        <div class="form-group"><label>Class</label><select id="pr-ct"></select></div>
+      </div>
+      <div class="form-group"><label>Rate ($)</label><input type="number" id="pr-rate" /></div>
+      <button class="btn btn-p" onclick="setRate()">Save</button>
+    </div>
+    <div class="card"><h3>Current Rates</h3><div class="tbl-wrap"><table id="rates-tbl"><thead><tr><th>Instructor</th><th>Class</th><th>Rate</th><th></th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+
+  <!-- MANAGE -->
+  <div id="p-manage" class="hidden">
+    <div class="card">
+      <h3>Instructors</h3>
+      <div class="row"><div class="form-group"><input id="m-inst" placeholder="Name" /></div><div><button class="btn btn-p" onclick="addInst()" style="margin-top:22px">Add</button></div></div>
+      <div id="inst-list"></div>
+    </div>
+    <div class="card">
+      <h3>Class Types</h3>
+      <div class="row"><div class="form-group"><input id="m-ct" placeholder="Class name" /></div><div><button class="btn btn-p" onclick="addCT()" style="margin-top:22px">Add</button></div></div>
+      <div id="ct-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+let instructors=[], classTypes=[];
+
+const api = async (path,opts) => (await fetch('/api'+path,{headers:{'Content-Type':'application/json'},...opts})).json();
+
+function go(page) {
+  document.querySelectorAll('[id^="p-"]').forEach(e=>e.classList.add('hidden'));
+  document.getElementById('p-'+page).classList.remove('hidden');
+  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+  event.target.classList.add('active');
+  if(page==='today') loadToday();
+  if(page==='dashboard') loadDash();
+  if(page==='salary') loadSalary();
+  if(page==='schedules') loadScheds();
+  if(page==='rates') loadRates();
+  if(page==='manage') loadManage();
+}
+
+async function init() {
+  instructors = await api('/instructors');
+  classTypes = await api('/class-types');
+  fillSelects();
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('today-date').value = today;
+  // Default dash period
+  const now = new Date();
+  const from = new Date(now.getFullYear(), now.getMonth(), now.getDate()<=15?1:16);
+  const to = new Date(now.getFullYear(), now.getMonth(), now.getDate()<=15?15:new Date(now.getFullYear(),now.getMonth()+1,0).getDate());
+  document.getElementById('d-from').value = from.toISOString().split('T')[0];
+  document.getElementById('d-to').value = to.toISOString().split('T')[0];
+  loadToday();
+}
+
+function fillSelects() {
+  ['sc-inst','pr-inst'].forEach(id=>{
+    const el=document.getElementById(id); el.innerHTML='';
+    instructors.forEach(i=>{el.innerHTML+=`<option value="${i.id}">${i.name}</option>`;});
+  });
+  ['sc-ct','pr-ct'].forEach(id=>{
+    const el=document.getElementById(id); el.innerHTML='';
+    classTypes.forEach(c=>{el.innerHTML+=`<option value="${c.id}">${c.name}</option>`;});
+  });
+}
+
+// TODAY
+async function generateToday() {
+  const date = document.getElementById('today-date').value;
+  const r = await api('/generate-today',{method:'POST',body:JSON.stringify({date})});
+  if(r.generated>0) loadToday(); else alert(r.message||'No schedules for this day');
+}
+
+async function loadToday() {
+  const date = document.getElementById('today-date').value;
+  const sessions = await api(`/sessions?date=${date}`);
+  const el = document.getElementById('today-list');
+  if(!sessions.length) { el.innerHTML='<div class="card"><p>No classes for this day. Hit "Generate Classes" to create from schedule.</p></div>'; return; }
+  el.innerHTML = sessions.map(s=>`
+    <div class="session-card">
+      <div class="top"><strong>${s.class_type_name}</strong><span class="badge ${s.status==='done'?'badge-done':'badge-pending'}">${s.status}</span></div>
+      <div class="fields">
+        <div><label>Instructor</label><select onchange="updateSession(${s.id},{instructor_id:+this.value})">${instructors.map(i=>`<option value="${i.id}" ${i.id===s.instructor_id?'selected':''}>${i.name}</option>`).join('')}</select></div>
+        <div><label>Present</label><input type="number" value="${s.students_present}" min="0" onchange="updateSession(${s.id},{students_present:+this.value})" /></div>
+        <div><label>Absent</label><input type="number" value="${s.students_absent}" min="0" onchange="updateSession(${s.id},{students_absent:+this.value})" /></div>
+        <div><label>Rate ($)</label><input type="number" value="${s.rate}" min="0" step="1" onchange="updateSession(${s.id},{rate_override:+this.value})" style="font-weight:600;color:#6b4c9a" /></div>
+      </div>
+      <div class="actions">
+        ${s.status!=='done'?`<button class="btn btn-s btn-sm" onclick="markDone(${s.id})">✓ Done</button>`:''}
+        <button class="btn btn-d btn-sm" onclick="delSession(${s.id})">Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function updateSession(id, data) { await api(`/sessions/${id}`,{method:'PUT',body:JSON.stringify(data)}); }
+async function markDone(id) { await api(`/sessions/${id}`,{method:'PUT',body:JSON.stringify({status:'done'})}); loadToday(); }
+async function delSession(id) { if(!confirm('Delete?'))return; await api(`/sessions/${id}`,{method:'DELETE'}); loadToday(); }
+
+// DASHBOARD
+async function loadDash() {
+  const from=document.getElementById('d-from').value, to=document.getElementById('d-to').value;
+  const stats = await api(`/summary?from=${from}&to=${to}`);
+  document.getElementById('dash-grid').innerHTML = stats.filter(s=>s.classes>0).map(s=>`
+    <div class="stat"><div class="num">$${(s.pay||0).toFixed(0)}</div><div class="lbl">${s.name}</div><div class="lbl">${s.classes} classes · ${s.students||0} students</div></div>
+  `).join('') || '<div class="card"><p>No completed classes in this period.</p></div>';
+}
+
+// SCHEDULES
+async function loadScheds() {
+  const scheds = await api('/schedules');
+  document.querySelector('#sched-tbl tbody').innerHTML = scheds.map(s=>`
+    <tr><td>${DAYS[s.day_of_week]}</td><td>${s.time_slot||'-'}</td><td>${s.class_type_name}</td><td>${s.instructor_name}</td><td><button class="btn btn-d btn-sm" onclick="delSched(${s.id})">×</button></td></tr>
+  `).join('');
+}
+async function addSched() {
+  await api('/schedules',{method:'POST',body:JSON.stringify({class_type_id:+document.getElementById('sc-ct').value,instructor_id:+document.getElementById('sc-inst').value,day_of_week:+document.getElementById('sc-day').value,time_slot:document.getElementById('sc-time').value})});
+  loadScheds();
+}
+async function delSched(id) { await api(`/schedules/${id}`,{method:'DELETE'}); loadScheds(); }
+
+// RATES
+async function loadRates() {
+  const rates = await api('/pay-rates');
+  document.querySelector('#rates-tbl tbody').innerHTML = rates.map(r=>`
+    <tr><td>${r.instructor_name}</td><td>${r.class_type_name}</td><td>$${r.rate}</td><td><button class="btn btn-d btn-sm" onclick="delRate(${r.instructor_id},${r.class_type_id})">×</button></td></tr>
+  `).join('');
+}
+async function setRate() {
+  await api('/pay-rates',{method:'PUT',body:JSON.stringify({instructor_id:+document.getElementById('pr-inst').value,class_type_id:+document.getElementById('pr-ct').value,rate:+document.getElementById('pr-rate').value})});
+  loadRates();
+}
+async function delRate(i,c) { await api('/pay-rates',{method:'DELETE',body:JSON.stringify({instructor_id:i,class_type_id:c})}); loadRates(); }
+
+// MANAGE
+async function loadManage() {
+  document.getElementById('inst-list').innerHTML = instructors.map(i=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0f0"><span>${i.name}</span><button class="btn btn-d btn-sm" onclick="delInst(${i.id})">×</button></div>`).join('');
+  document.getElementById('ct-list').innerHTML = classTypes.map(c=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0f0"><span>${c.name}</span><button class="btn btn-d btn-sm" onclick="delCT(${c.id})">×</button></div>`).join('');
+}
+async function addInst() { const n=document.getElementById('m-inst').value.trim(); if(!n)return; await api('/instructors',{method:'POST',body:JSON.stringify({name:n})}); instructors=await api('/instructors'); fillSelects(); loadManage(); document.getElementById('m-inst').value=''; }
+async function delInst(id) { if(!confirm('Remove?'))return; await api(`/instructors/${id}`,{method:'DELETE'}); instructors=await api('/instructors'); fillSelects(); loadManage(); }
+async function addCT() { const n=document.getElementById('m-ct').value.trim(); if(!n)return; await api('/class-types',{method:'POST',body:JSON.stringify({name:n})}); classTypes=await api('/class-types'); fillSelects(); loadManage(); document.getElementById('m-ct').value=''; }
+async function delCT(id) { if(!confirm('Remove?'))return; await api(`/class-types/${id}`,{method:'DELETE'}); classTypes=await api('/class-types'); fillSelects(); loadManage(); }
+
+// SALARY — shows all instructors with their current balance
+async function loadSalary() {
+  let html = '';
+  for (const inst of instructors) {
+    const data = await api(`/salary/${inst.id}`);
+    const history = await api(`/payments?instructor_id=${inst.id}`);
+    html += `<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0">${inst.name}</h3>
+        <div style="font-size:1.5rem;font-weight:700;color:#6b4c9a">$${(data.total||0).toFixed(2)}</div>
+      </div>
+      <div style="font-size:0.8rem;color:#888;margin:4px 0 8px">${data.unpaid.length} classes unpaid</div>
+      ${data.unpaid.length ? `<details style="margin-bottom:8px"><summary style="cursor:pointer;font-size:0.85rem;color:#6b4c9a">View classes</summary>${data.unpaid.map(s=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f5f5f5;font-size:0.85rem"><span>${s.date} · ${s.class_type_name}</span><strong>$${s.rate}</strong></div>`).join('')}</details>` : ''}
+      ${data.unpaid.length ? `<button class="btn btn-s btn-sm" onclick="clearPay(${inst.id})">Mark as Paid</button>` : '<span style="font-size:0.8rem;color:#27ae60">✓ All clear</span>'}
+      ${history.length ? `<details style="margin-top:10px"><summary style="cursor:pointer;font-size:0.85rem;color:#888">Payment history (${history.length})</summary>${history.map(p=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f5f5f5;font-size:0.85rem"><span>${p.cleared_at.split('T')[0]} · ${p.sessions_count} classes</span><strong>$${p.amount.toFixed(2)}</strong></div>`).join('')}</details>` : ''}
+    </div>`;
+  }
+  document.getElementById('sal-all').innerHTML = html;
+}
+
+async function clearPay(iid) {
+  if(!confirm('Mark as paid?')) return;
+  await api(`/salary/${iid}/clear`,{method:'POST',body:JSON.stringify({})});
+  loadSalary();
+}
+
+init();
+</script>
+</body>
+</html>
